@@ -5,6 +5,7 @@
   var record = document.getElementById('record'), hint = document.getElementById('hint');
   var canvas = document.querySelector('canvas'), c = canvas.getContext('2d', {alpha:false});
   var worlds = new Image(), cast = new Image(), loaded = 0, queued = false, failed = false;
+  var poppy = new Image();
   var state = 'title', paused = false, last = 0, clock = 0, t = 0, speed, round, lives, score, streak, best = 0;
   var games = [], bosses = [], deck = [], finals = [], game, g, won, particles = [];
   var pi = Math.PI, tau = pi*2, sin = Math.sin, cos = Math.cos, abs = Math.abs;
@@ -12,10 +13,19 @@
   var audio, muted = false, padHeld = false, lastSource = '', lastPress = -1000;
   try { best = +localStorage.getItem('poppyArcadeBest') || 0; } catch(e) {}
   record.textContent = best;
-  function ready() { if (++loaded === 2 && queued) start(); }
+  function ready() { if (++loaded === 3 && queued) start(); }
   function missing() { failed = true; hint.textContent = 'Art unavailable • Click to reload'; }
   worlds.onload = cast.onload = ready;
-  worlds.onerror = cast.onerror = missing;
+  worlds.onerror = cast.onerror = poppy.onerror = missing;
+  poppy.onload = function(){
+    // Rasterise the vector poses just once, even on software-only web views.
+    var sheet=document.createElement('canvas');
+    sheet.width=800;sheet.height=900;
+    sheet.getContext('2d').drawImage(poppy,0,0);
+    poppy=sheet;
+    ready();
+  };
+  poppy.src = 'art/poppy.svg';
   worlds.src = 'art/worlds.jpg';
   cast.src = 'art/cast.png';
 
@@ -59,19 +69,20 @@
     if(beat%2===0)tone(tune[0]/2,.21,0,.064);
   }
 
-  // Sprite bounds in the original 1254px sheet, including a little transparent padding.
-  var bounds = [[12,42,282,237],[331,11,270,300],[622,21,321,286],[944,14,301,298],
+  // Poppy's four poses, arcade props, and the close-up used at dinner.
+  var bounds = [[10,8,380,290],[453,0,300,299],[12,301,376,295],[415,302,368,283],
     [40,313,224,314],[302,336,313,277],[625,362,315,249],[965,346,262,264],
     [15,647,282,271],[304,639,321,286],[622,637,316,293],[950,639,291,282],
-    [1,995,314,228],[322,968,293,263],[624,948,314,295],[939,950,306,291]];
+    [1,995,314,228],[322,968,293,263],[624,948,314,295],[2,601,396,298]];
   function sprite(id,x,y,size,angle,flip) {
-    var b=bounds[id], k=1000/1254, w=size*b[2]/Math.max(b[2],b[3]), h=size*b[3]/Math.max(b[2],b[3]);
+    var dog=id<4 || id===15;
+    var b=bounds[id], k=dog?1:1000/1254, w=size*b[2]/Math.max(b[2],b[3]), h=size*b[3]/Math.max(b[2],b[3]);
     if (angle || flip) {
       c.save(); c.translate(x,y); c.rotate(angle||0);
       if (flip) c.scale(-1,1);
       x=y=0;
     }
-    c.drawImage(cast,b[0]*k,b[1]*k,b[2]*k,b[3]*k,x-w/2,y-h/2,w,h);
+    c.drawImage(dog?poppy:cast,b[0]*k,b[1]*k,b[2]*k,b[3]*k,x-w/2,y-h/2,w,h);
     if (angle || flip) c.restore();
   }
   function box(x,y,w,h,color,r) {
@@ -129,7 +140,8 @@
   }
   function start() {
     if (failed) { location.reload(); return; }
-    if (loaded<2) { queued=true; hint.textContent='Loading…'; return; }
+    if (loaded<3) { queued=true; hint.textContent='Loading…'; return; }
+    play.parentNode.className='';
     title.hidden=true; canvas.hidden=false;
     round=score=streak=0; lives=3; deck.length=finals.length=0;
     next();
@@ -205,7 +217,7 @@
     var k=e.keyCode;
     if(k===77 && !e.repeat) sound.click();
     if((k===80||k===27) && !e.repeat) setPause(!paused);
-    if(k===82 && state==='over') {state='title'; canvas.hidden=true; title.hidden=false; hint.textContent='Click, tap or press Space';}
+    if(k===82 && state==='over') {state='title'; play.parentNode.className='home'; canvas.hidden=true; title.hidden=false; hint.textContent='Click, tap or press Space';}
     if(k===13||k===32||k===38||k===87||e.key==='Enter'||e.key==='Accept'||e.code==='GamepadA') {
       if((e.target===sound||e.target===pause) && (k===13||k===32)) return;
       e.preventDefault(); if(!e.repeat) act('key');
@@ -285,19 +297,62 @@
       box(501,549,278,54,ink,24); label('AUTO FOCUS',640,576,29,col);
     });
 
-  add('CHOMP!', 'Tap fast to finish lunch',0,4,
-    function(){g.bites=0;},
+  // The bowl changes only on a bite. Reuse its small canvas across rounds.
+  var bowl, remaining;
+  function dinner(portions){
+    if(!bowl){
+      bowl=document.createElement('canvas');
+      bowl.width=480;bowl.height=220;
+    }
+    if(remaining!==portions){
+      var screen=c;
+      c=bowl.getContext('2d');
+      try {
+        c.setTransform(1,0,0,1,-400,-350);
+        c.clearRect(400,350,480,220);
+        drawBowl(portions);
+        remaining=portions;
+      } finally { c=screen; }
+    }
+    c.drawImage(bowl,400,350);
+  }
+  function drawBowl(portions){
+    oval(640,537,227,26,'#1a223c66');
+    c.beginPath();
+    c.moveTo(474,425);c.lineTo(806,425);c.lineTo(849,513);
+    c.bezierCurveTo(874,563,406,563,431,513);c.closePath();
+    c.fillStyle='#f34c39';c.fill();c.strokeStyle=ink;c.lineWidth=9;c.stroke();
+    oval(640,426,177,53,ink);oval(640,426,169,45,'#fff4df');
+    oval(640,426,151,35,'#c19872');
+    // Scatter kibble in a spiral, then top it with fine shreds of chicken.
+    for(var i=0;i<portions*4;i++){
+      var r=Math.sqrt(i/44), a=i*2.4;
+      var x=640+135*r*cos(a),y=423+26*r*sin(a)-portions*3*(1-r);
+      oval(x,y,17,14,'#522814');
+      oval(x,y-4,14,10,i%2?'#bc7137':'#945029');
+    }
+    c.lineCap='round';
+    for(i=0;i<portions*2;i++){
+      x=640+104*Math.sqrt(i/22)*sin(i*2.4);
+      y=412+cos(i*2.4)*15-portions*2;
+      path([x-16,y+8,x,y,x+17,y+(i%3-1)*10],i%2?'#ffda96':'#fff1cb',6);
+    }
+    oval(640,522,15,10,white);
+    for(i=-1;i<=1;i++) oval(640+i*17,500+7*abs(i),6,7,white);
+  }
+  add('CHOMP!', 'Tap fast! Kibble with grated chicken',0,4,
+    function(){g.bites=0;g.bite=-1;},
     function(){
-      burst(656,365); tone(350+g.bites*44,.105);
+      tone(350+g.bites*44,.105);
       g.bite=t; if(++g.bites===11) finish(true);
     },function(){},
     function(){
-      var munch=t-g.bite<.14;
-      sprite(1,400+(munch?53:0),390,325,munch ? .14:-.1);
-      oval(815,529,202,36,'#173452'); oval(815,518,200,33,white);
-      if(g.bites<11) sprite(15,810,507-(11-g.bites)*13,350-g.bites*25,munch ? .1:0);
+      var dip=sin(pi*Math.min(1,(t-g.bite)/.21));
+      if(g.bites===11)dip=0;
+      sprite(15,640,268+55*dip,388,.06*sin(t*6));
+      dinner(11-g.bites);
       meter(390,604,500,g.bites/11,gold);
-      label(g.bites+' / 11',640,563,38);
+      label(g.bites+' / 11',640,576,36);
     });
 
   // Count out the answer with one press per object.
@@ -614,7 +669,7 @@
       box(340+580*(flying?g.force:power()),593,20,45,gold,8);
     });
 
-  var reels=[8,6,15,13];
+  var reels=[8,6,7,13];
   function middle(){return Math.floor(t/.52)%4;}
   add('JACKPOT!', 'Stop the middle reel on a match',1,4.3,
     function(){g.match=1+random(3);},

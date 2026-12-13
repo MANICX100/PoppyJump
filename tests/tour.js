@@ -4,8 +4,8 @@ import {runInNewContext} from 'vm';
 import assert from 'assert/strict';
 
 const noop=()=>{};
-const node={getContext:()=>new Proxy({},{get:()=>noop}),addEventListener:noop,setAttribute:noop};
-const env={window:node,document:{...node,getElementById:()=>node,querySelector:()=>node},
+const node={parentNode:{},getContext:()=>new Proxy({},{get:()=>noop}),addEventListener:noop,setAttribute:noop};
+const env={window:node,document:{...node,createElement:()=>node,getElementById:()=>node,querySelector:()=>node},
   Image:class{},navigator:{},requestAnimationFrame:noop,assert,console};
 
 function exercise() {
@@ -34,7 +34,7 @@ function exercise() {
       default: throw Error(game.name);
     }
   }
-  loaded=2;
+  loaded=3;
   for(const fps of [30,60,120]){
     start();
     const seen=new Set();

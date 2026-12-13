@@ -7,7 +7,7 @@
 
 [**Play Poppy Jump**](https://manicx100.github.io/PoppyJump/)
 
-![Poppy leaping across the garden](art/title.jpg)
+Poppy has a white curly coat, biscuit-coloured ears and a red scarf. In Chomp, tap to help her finish a bowl of kibble topped with grated chicken.
 
 Take Poppy the cavapoo on a shuffled tour of 20 microgames. Start with three hearts. Read the prompt while the three lights fill, then use the same button for every move. Some games reward patience, others need a burst of taps.
 
@@ -39,7 +39,7 @@ The play surface is a focused HTML button. It accepts ordinary browser clicks an
 | Reef | Dive, Reel In, Remember | Pearl Rush |
 | Orbit | Count, Flip, Sling, Prize Box | Warp Gates, Sky Vault |
 
-Two shuffled decks keep bosses and regular rounds separate. The renderer uses a fixed 1280 × 720 canvas scaled for the screen, a local sprite atlas, and projected 3D geometry for the road, cube, tunnel and tower. Physics advances in steps of at most 1/120 second. Sound is synthesized with Web Audio. No WebGL, build step or third-party runtime is required.
+Two shuffled decks keep bosses and regular rounds separate. The renderer uses a fixed 1280 × 720 canvas scaled for the screen, local sprite sheets, and projected 3D geometry for the road, cube, tunnel and tower. Physics advances in steps of at most 1/120 second. Sound is synthesized with Web Audio. No WebGL, build step or third-party runtime is required.
 
 ## Run locally
 

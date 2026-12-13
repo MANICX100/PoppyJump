@@ -3,65 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07183f">
-<title>Poppy Jump — Microgame Arcade</title>
+<meta name="theme-color" content="#ffdf69">
+<title>Poppy Jump</title>
 <style>
 @font-face{font-family:Lilita;src:url(art/lilita.woff) format('woff');font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body,main,#play,#title{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none}
-body{background:#07183f;color:white;font-family:Lilita,Arial,sans-serif}
-main,button,#title,canvas,#start,#best,#hint,i{position:absolute}
+body{background:#10142b;color:white;font-family:Lilita,Arial,sans-serif}
+main,button,#title,canvas,#best{position:absolute}
 main{font-size:1.78vw;font-size:min(1.78vw,3.17vh)}
 button{border:0;padding:0;color:inherit;font:inherit;cursor:pointer;outline:none;background:none}
 #play,#title,canvas{left:0;top:0;display:block}
 canvas{pointer-events:none;width:100%;height:100%;object-fit:contain}
-#title{background:#159cf5 url(art/title.jpg) center/cover no-repeat;pointer-events:none}
-#best,.control,#start{background:#0b214d;border:.14em solid white;border-radius:4em;box-shadow:0 .17em 0 #071b46,0 .26em .36em #06163755;display:flex;align-items:center;justify-content:center}
-#best{left:2.6%;top:4%;padding:0 .88em 0 .6em;height:2.26em;font-size:1.04em;letter-spacing:.035em}
-#best img{width:1.55em;margin-right:.4em}
-#record{color:#ffdf41;margin-left:.44em;font-size:1.16em}
-.control{width:2.35em;height:2.35em;top:4%;right:2.6%}
+#title{pointer-events:none;background:#ffdf69;color:#242133;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#best,.control,#start{display:flex;align-items:center;justify-content:center}
+#best{left:4%;top:5%;height:2.25em}
+#best svg{width:1.3em;margin-right:.4em}
+#record{margin-left:.32em}
+.control{width:2.35em;height:2.35em;top:4%;right:2.6%;border-radius:50%;background:#0b214d;border:.14em solid white}
 .control svg{width:59%;height:59%}
-.control:hover,.control:focus-visible{background:#235abc}
+.home #sound{color:#242133;top:5%;right:4%;background:none;border:none}
+.control:hover,.control:focus-visible{outline:2px solid currentColor}
 #pause{right:calc(2.6% + 3em)}
-#start{left:50%;top:79%;transform:translate(-50%,-50%);padding:0 .94em 0 .55em;height:2em;font-size:2.3em;color:#0a204a;border:.1em solid #081b44;background:linear-gradient(#fff890 0%,#ffdf31 42%,#ffb50b 100%);box-shadow:inset 0 .09em #fffbd2,inset 0 -.12em #ff9009,0 .11em #071941,0 0 0 .055em white,0 .11em 0 .055em white,0 .26em .25em #40220d66;letter-spacing:.035em;text-shadow:0 .04em #fffca5}
-#start svg{width:1.16em;margin-right:.32em}
-#play:hover #start{filter:brightness(1.06)}
-#play:active #start{transform:translate(-50%,-46%) scale(.97)}
-#hint{left:50%;top:92%;transform:translate(-50%,-50%);white-space:nowrap;font-size:1.04em;letter-spacing:.035em;text-shadow:0 .11em #07183f;background:#061c49e8;padding:.26em .85em;border-radius:3em}
-i{background:white;width:1.6em;height:1.6em;clip-path:polygon(50% 0,60% 38%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 38%);animation:shine 2.4s ease-in-out infinite}
-@keyframes shine{0%,85%,100%{transform:scale(0)}44%{transform:scale(1.18) rotate(90deg)}}
+#poppy{display:block;width:14em;height:10.5em;overflow:hidden;transform:rotate(-4deg)}
+#poppy img{display:block;width:200%;height:auto}
+#name{font-size:5.55em;letter-spacing:-.022em;line-height:1;white-space:nowrap;margin:-.08em 0 .52em}
+#start{font-size:1.56em;line-height:1;height:2.12em;padding:0 1.56em 0 1.26em;border-radius:2em;background:#242133;color:#fffdf4}
+#start svg{width:.96em;margin-right:.42em}
+#play:active #start{transform:translateY(.075em)}
+#hint{font:600 .76em Arial,sans-serif;margin-top:1.24em;color:#554929}
 [hidden]{display:none!important}
-@media(max-aspect-ratio: 3/2),(min-aspect-ratio: 21/10){
-#title{overflow:visible;height:56.25vw;max-height:100vh;width:100vw;max-width:177.78vh;top:50%;left:50%;transform:translate(-50%,-50%)}
+@media(max-aspect-ratio: 5/4){
+  main{font-size:2.35vw}
+  #title{font-size:1.18em}
+  #best,.control{font-size:1.22em}
+  #hint{font-size:1em}
 }
 @media(orientation:portrait){
-main{font-size:3.3vw}
-#start{top:128%;font-size:2.6em}
-#hint{top:156%;font-size:1.25em}
-#best{top:-30%;left:5%}
-.control{top:calc(50% - 45vw);right:5%}
+  main{font-size:3.35vw}
+  #title{font-size:.92em}
+  #name{font-size:5.05em;margin-bottom:.85em}
+  #poppy{font-size:1.16em}
+  #start{font-size:1.85em}
 }
-@media(prefers-reduced-motion:reduce){i{animation:none}}
 </style>
 </head>
 <body>
-<main>
+<main class="home">
 <button id="play" autofocus aria-label="Play Poppy Jump. Press Cross, Space, Enter, click or tap.">
   <canvas width="1280" height="720" hidden></canvas>
   <span id="title">
-    <span id="best"><img src="art/cup.png" alt="">BEST <span id="record">0</span></span>
-    <i style="top:26%;left:15%"></i><i style="top:48%;left:36%;animation-delay:-1.2s"></i>
-    <i style="top:14%;left:84%;animation-delay:-.6s"></i><i style="top:71%;left:20%;animation-delay:-1.8s"></i>
-    <span id="start"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#0a204a"/><path d="M18 18L42 42M42 18L18 42" stroke="white" stroke-width="6" stroke-linecap="round"/></svg>PLAY</span>
+    <span id="best"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h14v6c0 10-14 10-14 0ZM7 6H2q0 7 6 7M21 6h5q0 7-6 7M14 18v5m-5 1h10"/></svg>Best <span id="record">0</span></span>
+    <span id="poppy"><img src="art/poppy.svg" alt=""></span>
+    <span id="name">Poppy Jump</span>
+    <span id="start"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="18"/><path d="M13 13L27 27M27 13L13 27" stroke-linecap="round"/></svg>Play</span>
     <span id="hint">Click, tap or press Space</span>
   </span>
 </button>
 <button class="control" id="pause" hidden aria-label="Pause"><svg viewBox="0 0 32 32" fill="white"><rect x="6" y="4" width="7" height="24" rx="2"/><rect x="19" y="4" width="7" height="24" rx="2"/></svg></button>
 <button class="control" id="sound" aria-label="Mute">
-<svg viewBox="0 0 32 32" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"><path fill="white" d="M3 12H8L16 5V27L8 20H3Z"/><path id="waves" d="M21 11Q26 16 21 21M25 6Q35 16 25 26"/></svg>
+<svg viewBox="0 0 32 32" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"><path fill="currentColor" d="M3 12H8L16 5V27L8 20H3Z"/><path id="waves" d="M21 11Q26 16 21 21M25 6Q35 16 25 26"/></svg>
 </button>
 </main>
-<script src="arcade.js"></script>
+<script src="arcade.js?v=4"></script>
 </body>
 </html>
