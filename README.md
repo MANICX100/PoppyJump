@@ -1,68 +1,50 @@
-# PoppyJump
+# Poppy Jump
 
-A single-page, dependency-free Flappy Bird-style garden game starring Poppy, a cream cavapoo. Jump over flower-crowned deer, collect points, and chase your local high score.
+[![Play](https://img.shields.io/badge/Play-Poppy_Jump-ffcd30)](https://manicx100.github.io/PoppyJump/)
+[![Release](https://img.shields.io/github/v/release/MANICX100/PoppyJump)](https://github.com/MANICX100/PoppyJump/releases)
+![Runtime](https://img.shields.io/badge/HTML5-Canvas-2764da)
+![Controls](https://img.shields.io/badge/Controls-One_button-ff4561)
 
-## Play
+[**Play Poppy Jump**](https://manicx100.github.io/PoppyJump/)
 
-Once GitHub Pages is enabled, play at:
+![Poppy leaping across the garden](art/title.jpg)
 
-**https://manicx100.github.io/PoppyJump/**
+Take Poppy the cavapoo on a shuffled tour of 20 microgames. Start with three hearts. Read the prompt while the three lights fill, then use the same button for every move. Some games reward patience, others need a burst of taps.
 
-You can also download the repository and open `index.html` directly. If your browser restricts local files, serve the folder from a terminal:
-
-```sh
-python -m http.server 8000
-```
-
-Then open `http://localhost:8000`.
+Every fifth round is a boss. Beat one to recover a missing heart. Wins earn 100 points, bosses earn 300, and consecutive wins add up to 100 bonus points per round. After round 20, press once to keep your score and play endless mode. The pace tops out at 1.4×. Your arcade record stays in the browser if local storage is available. The previous garden record is kept separately.
 
 ## Controls
 
-| Device | Jump / start / restart |
+| Input | Play, act, resume or retry |
 | --- | --- |
-| Keyboard | `Space`, `Enter`, `W`, or `Arrow Up` |
-| Mouse or touchscreen | Click or tap the game |
-| DualSense | Any button, or push either stick up |
-| Generic USB controller | Any button, or push either stick up |
+| PS5 web view | Focus the play surface or point at it and press **Cross (×)** |
+| Standard gamepad | Bottom face button (button 0) |
+| Mouse or touchscreen | Click or tap anywhere on the play surface |
+| Keyboard | Space, Enter, W or Up |
 
-Press `M` on a keyboard to mute audio. Press `R` after a game over to return to the title screen.
+Use the speaker to toggle audio and the pause icon to take a break. Keyboard shortcuts include M for sound, P or Escape to pause, and R to return to the title after game over.
 
-PoppyJump uses the standard browser Gamepad API with fallbacks for non-standard USB controllers and older WebKit implementations. It supports multiple connected controllers, including XInput, DirectInput, PlayStation, Switch-style, arcade-stick, and inexpensive generic USB devices when the browser exposes them through that API.
+### PlayStation 5 and DualSense Edge
 
-## Features
+Open [the game link](https://manicx100.github.io/PoppyJump/) in a web view that allows JavaScript. Leave the pointer over the game, clear of the speaker and pause buttons. Use separate presses of Cross. No stick movement, dragging or holding is required during play.
 
-- Responsive HTML5 Canvas rendering with no external assets or dependencies
-- Procedural cavapoo, deer, flowers, butterflies, clouds, particles, and parallax scenery
-- Keyboard, pointer, touchscreen, DualSense, and generic game controller input
-- Local high-score persistence
-- Generated Web Audio effects with graceful fallback when audio is unavailable
-- Conservative JavaScript and browser APIs suitable for embedded browsers
+The play surface is a focused HTML button. It accepts ordinary browser clicks and Enter activations even when the Gamepad API is blocked. Direct polling also works when a standard controller is exposed. If the web view consumes Cross without forwarding any input, the page cannot receive it. Physical PS5 and DualSense Edge testing is still needed.
 
-## Publish with GitHub Pages
+## Inside the tour
 
-1. Open the repository's **Settings** on GitHub.
-2. Select **Pages** under **Code and automation**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select the `main` branch and `/ (root)`, then choose **Save**.
-5. Wait for GitHub to publish the site at `https://manicx100.github.io/PoppyJump/`.
+| World | Microgames | Boss |
+| --- | --- | --- |
+| Garden | Jump, Snap, Chomp, Fetch, Pup Putt | |
+| Neon city | Launch, Stack, On Beat, Jackpot | Night Drive |
+| Reef | Dive, Reel In, Remember | Pearl Rush |
+| Orbit | Count, Flip, Sling, Prize Box | Warp Gates, Sky Vault |
 
-GitHub Pages may take a few minutes to become available after the first deployment.
+Two shuffled decks keep bosses and regular rounds separate. The renderer uses a fixed 1280 × 720 canvas scaled for the screen, a local sprite atlas, and projected 3D geometry for the road, cube, tunnel and tower. Physics advances in steps of at most 1/120 second. Sound is synthesized with Web Audio. No WebGL, build step or third-party runtime is required.
 
-## Play on PlayStation 5
+## Run locally
 
-1. Send the GitHub Pages URL below to a friend or another account in a PlayStation Network message. The PlayStation App can be used to send it from a phone.
+Download the release source and keep `index.html`, `arcade.js` and `art/` together. Open `index.html` or serve the directory with `python3 -m http.server 8000` and visit [localhost](http://localhost:8000/).
 
-   ```text
-   https://manicx100.github.io/PoppyJump/
-   ```
+Run `bun tests/tour.js` from the project root to simulate 80 rounds each at 30, 60 and 120 Hz, including all bosses, endless mode, loss and restart. These checks simulate game time. Frame-rate measurements require a browser on the target hardware.
 
-2. Open the message on the PS5 and select the link.
-3. The game will open in the PS5 web view. Use any DualSense button or push either analog stick up to jump.
-
-## Project structure
-
-```text
-.
-├── index.html   # Complete game, styles, rendering, audio, and input
-└── README.md    # Setup and usage documentation
-```
+[Lilita One](art/OFL.txt) is included under the SIL Open Font License.
